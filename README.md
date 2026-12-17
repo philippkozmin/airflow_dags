@@ -36,3 +36,17 @@ Publishing to Git does not by itself verify scheduler import or worker access.
 (without an explicit port); `environment="prod"` is the default and only supported
 environment. Pass `org_id` explicitly for the target production organization.
 The existing preprod DAG imports `dags/dlp_sdk_preprod.py`.
+
+## Asset registration test
+
+`dags/logos_assets_test.py` defines `logos_assets_test_20261217` for Airflow 3.x.
+The DAG registers two Assets through task outlets:
+
+| Asset name | URI |
+| --- | --- |
+| `logos_test.orders` | `x-logos-cloud://assets-test/20261217/orders` |
+| `logos_test.items` | `x-logos-cloud://assets-test/20261217/items` |
+
+The DAG has no schedule and is initially paused. The Assets are registered when
+Airflow parses the DAG. A manual run executes two independent print tasks and
+publishes one Asset Event per successful task. No external tables or files are created.
