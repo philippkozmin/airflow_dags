@@ -72,3 +72,19 @@ before publishing input events; `is_paused_upon_creation` does not change its
 current pause state. Closely spaced input events may be combined into one run.
 To demonstrate two separate event-triggered runs, publish the second input event
 after Airflow has consumed the first one.
+
+## Small e-com PostgreSQL connection
+
+Airflow Connection `small_ecom_postgres` uses PostgreSQL database `dl_oms`
+(the small e-com orders database). Credentials are stored in Airflow Connections,
+not in this repository. The connection keeps both configured PostgreSQL hosts and
+uses `target_session_attrs=read-write` to select the writable host.
+
+TLS uses `sslmode=verify-full` and the public Yandex Cloud CA certificate in
+`dags/certs/yandex-cloud-root.crt`, originally obtained from
+https://storage.yandexcloud.net/cloud-certs/RootCA.pem. On this Managed Airflow
+cluster the configured certificate path is
+`/opt/airflow/dags/repo/dags/certs/yandex-cloud-root.crt`.
+
+Using the connection with `PostgresHook` or PostgreSQL SQL operators requires
+`apache-airflow-providers-postgres` in the Airflow cluster's Python dependencies.
