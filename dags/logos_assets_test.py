@@ -1,7 +1,7 @@
 """Run on incoming Asset events and publish orders/items Asset events."""
 from datetime import datetime, timedelta, timezone
 
-from airflow.sdk import Asset, DAG, task
+from airflow.sdk import Asset, DAG, Variable, task
 
 incoming = Asset(
     name="logos_test.input",
@@ -20,6 +20,17 @@ items = Asset(
     extra={"description": "Test items Asset; no external table or file is created."},
 )
 
+
+def _print_greeting(asset_name: str) -> None:
+    # Read Variables during task execution so changes apply to the next run.
+    greeting = Variable.get("logos_test_greeting")
+    repeat_count = int(Variable.get("logos_test_repeat_count"))
+    if repeat_count < 1:
+        raise ValueError("logos_test_repeat_count must be a positive integer")
+    for index in range(repeat_count):
+        print(f"{greeting}: {asset_name} [{index + 1}/{repeat_count}]")
+
+
 with DAG(
     dag_id="logos_assets_test_20261217",
     description="Input: logos_test.input; outputs: logos_test.orders and logos_test.items",
@@ -34,11 +45,11 @@ with DAG(
 ) as dag:
     @task(task_id="publish_orders", inlets=[incoming], outlets=[orders], do_xcom_push=False)
     def publish_orders():
-        print("Hello world: logos_test.orders")
+        _print_greeting("logos_test.orders")
 
     @task(task_id="publish_items", inlets=[incoming], outlets=[items], do_xcom_push=False)
     def publish_items():
-        print("Hello world: logos_test.items")
+        _print_greeting("logos_test.items")
 
     publish_orders()
     publish_items()

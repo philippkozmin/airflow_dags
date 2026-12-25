@@ -54,6 +54,19 @@ output Asset. No external tables or files are created. Events added directly to
 `logos_test.orders` do not trigger this DAG, because it subscribes only to
 `logos_test.input`.
 
+Both tasks read these Airflow Variables during execution:
+
+| Variable | Example value | Purpose |
+| --- | --- | --- |
+| `logos_test_greeting` | `Hello world` | Greeting printed alongside the output Asset name |
+| `logos_test_repeat_count` | `2` | Positive integer: how many times each task prints the greeting |
+
+Create both Variables before running this DAG. Editing their values in Airflow
+changes subsequent task executions without modifying or redeploying the DAG.
+Missing Variables or an invalid repeat count fail the task; no default values
+hide a configuration error. Each successful task still publishes exactly one
+output Asset event, regardless of the number of printed greetings.
+
 New DAG registrations start unpaused. An existing paused DAG must be unpaused
 before publishing input events; `is_paused_upon_creation` does not change its
 current pause state. Closely spaced input events may be combined into one run.
