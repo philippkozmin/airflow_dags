@@ -40,13 +40,22 @@ The existing preprod DAG imports `dags/dlp_sdk_preprod.py`.
 ## Asset registration test
 
 `dags/logos_assets_test.py` defines `logos_assets_test_20261217` for Airflow 3.x.
-The DAG registers two Assets through task outlets:
+The DAG runs when an event arrives for its incoming Asset. Airflow registers the
+Assets while parsing the DAG:
 
-| Asset name | URI |
-| --- | --- |
-| `logos_test.orders` | `x-logos-cloud://assets-test/20261217/orders` |
-| `logos_test.items` | `x-logos-cloud://assets-test/20261217/items` |
+| Role | Asset name | URI |
+| --- | --- | --- |
+| Input | `logos_test.input` | `x-logos-cloud://assets-test/20261217/input` |
+| Output | `logos_test.orders` | `x-logos-cloud://assets-test/20261217/orders` |
+| Output | `logos_test.items` | `x-logos-cloud://assets-test/20261217/items` |
 
-The DAG has no schedule and is initially paused. The Assets are registered when
-Airflow parses the DAG. A manual run executes two independent print tasks and
-publishes one Asset Event per successful task. No external tables or files are created.
+Each run executes two independent print tasks and publishes one event for each
+output Asset. No external tables or files are created. Events added directly to
+`logos_test.orders` do not trigger this DAG, because it subscribes only to
+`logos_test.input`.
+
+New DAG registrations start unpaused. An existing paused DAG must be unpaused
+before publishing input events; `is_paused_upon_creation` does not change its
+current pause state. Closely spaced input events may be combined into one run.
+To demonstrate two separate event-triggered runs, publish the second input event
+after Airflow has consumed the first one.
